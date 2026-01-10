@@ -1,0 +1,39 @@
+query GetHomePage($uri: String!) {
+  # nodeByUri lets you fetch a WP node (Page, Post, etc.) by its URI
+  # Example URIs:
+  #   Home: "/"
+  #   Page slug "pricing": "/pricing/"
+  nodeByUri(uri: $uri) {
+    # __typename tells us what WP type this node is (Page, Post, etc.)
+    __typename
+
+    # We only want this data if the node is a Page
+    ... on Page {
+      # WP global Relay ID (opaque string)
+      id
+
+      seo {
+        metaDesc
+        title
+        opengraphTitle
+        opengraphDescription
+      }
+
+      # The page title from WordPress
+      title
+
+      # The WP URI for this page (e.g. "/", "/pricing/")
+      uri
+
+      # The main WP editor content for this page (HTML string)
+      content
+
+      # Your ACF field group exposed via WPGraphQL for ACF
+      # This name comes from ACF "GraphQL Field Group Name"
+      homePageFields {
+        # ACF fields (usually camelCased in GraphQL)
+        heroTitle
+      }
+    }
+  }
+}

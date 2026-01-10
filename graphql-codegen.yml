@@ -1,0 +1,20 @@
+overwrite: true
+
+schema: https://test-wordpress.fly.dev/graphql
+
+documents:
+  - "**/query.graphql"
+
+generates:
+  ./src/types/blog/index.ts:
+    plugins:
+      - typescript
+      - typescript-operations
+      - named-operations-object
+      - fragment-matcher
+      - typescript-react-query
+    config:
+      reactQueryVersion: 5
+      fetcher:
+        func: "@/src/lib/wpGraphql/wpGraphqlFetcher#wpGraphqlFetcher"
+        isReactHook: false

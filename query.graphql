@@ -1,0 +1,9 @@
+query pageMeta($id: ID!) {
+    page(id: $id, idType: URI) {
+        seo {
+            metaDesc
+            opengraphTitle
+            opengraphDescription
+        }
+    }
+}
