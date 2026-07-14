@@ -92,7 +92,7 @@ export function useAddToCart() {
     onError: (_e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(["cart"], ctx.prev);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["cart"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["cart"] }),
   });
 }
 
@@ -116,7 +116,7 @@ export function useRemoveFromCart() {
     onError: (_e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(["cart"], ctx.prev);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["cart"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["cart"] }),
   });
 }
 
@@ -140,14 +140,16 @@ export function useUpdateCartQty() {
     onError: (_e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(["cart"], ctx.prev);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["cart"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["cart"] }),
   });
 }
 
 export function useCart() {
+  const qc = useQueryClient();
   return useQuery<CartState>({
     queryKey: ["cart"],
     placeholderData: EMPTY_CART,
+    retry: false,
     queryFn: async (): Promise<CartState> => {
       try {
         const data = await wpGraphqlMutate<GetCartResponse, Record<string, never>>(
@@ -163,7 +165,8 @@ export function useCart() {
         }));
         return { lines };
       } catch {
-        return EMPTY_CART;
+        const cached = qc.getQueryData<CartState>(["cart"]);
+        return cached ?? EMPTY_CART;
       }
     },
   });
