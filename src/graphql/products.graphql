@@ -1,0 +1,6 @@
+query Products($first: Int!, $after: String) {
+  products(first: $first, after: $after) {
+    nodes { id name slug price image { sourceUrl } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
