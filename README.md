@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# next-wp
 
-## Getting Started
+A headless WooCommerce storefront built with Next.js, powered by WordPress + WPGraphQL as the commerce backend.
 
-First, run the development server:
+The app fetches the product catalog from WordPress via WPGraphQL (server-side, in React Server Components) and renders a product grid, product detail pages, a cart, and an account area using an Atomic Design component structure. Cart mutations and optimistic UI are handled client-side with TanStack Query.
+
+## Stack
+
+- **Next.js 16** (App Router, React Server Components, Turbopack)
+- **React 19**
+- **pnpm** (package manager)
+- **Tailwind CSS v4** (via `@tailwindcss/postcss`)
+- **shadcn** (component primitives, `@base-ui/react`)
+- **TanStack Query v5** (data fetching / mutations / optimistic UI)
+- **WPGraphQL + WooGraphQL** (GraphQL commerce API on WordPress)
+- **GraphQL Code Generator** (typed operations from `schema.json`)
+- **Vitest + Testing Library** (unit/component tests)
+- **ESLint 9** (flat config) + **TypeScript** (strict)
+
+## Prerequisites
+
+A WordPress site with the following plugins installed and active:
+
+- **WooCommerce** — the commerce engine.
+- **WPGraphQL** — exposes the WordPress/ACF data over GraphQL.
+- **WooGraphQL** — adds WooCommerce types/mutations (products, cart, checkout) to WPGraphQL.
+- **WPGraphQL JWT Authentication** — issues JWTs used by browser-side cart/auth requests (requires an Application Password / consumer pair, not your account password).
+
+The GraphQL endpoint must be reachable at `https://<your-wp-site>/graphql`.
+
+## Environment variables
+
+Copy the values into a `.env.local` file at the project root:
+
+| Variable | Scope | Purpose |
+| --- | --- | --- |
+| `WP_GRAPHQL_ENDPOINT` | server | Full WPGraphQL URL used by server-side catalog fetches (`wpGraphqlFetch`). |
+| `WP_GRAPHQL_REVALIDATE` | server | Revalidation window (seconds) for cached fetches / ISR. |
+| `WP_GRAPHQL_TIMEOUT_MS` | server | Request timeout for server-side GraphQL calls. |
+| `NEXT_PUBLIC_WP_GRAPHQL_URL` | client | Public WPGraphQL URL used by browser-side cart/auth mutations (`wpGraphQLMutate`). |
+| `WP_GRAPHQL_JWT_USER` | server | WordPress username / app-user used to obtain a JWT for mutations. |
+| `WP_GRAPHQL_JWT_PASS` | server | Application password (NOT the account login password) for JWT auth. |
+
+Example:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+WP_GRAPHQL_ENDPOINT=https://shop.example.com/graphql
+WP_GRAPHQL_REVALIDATE=60
+WP_GRAPHQL_TIMEOUT_MS=8000
+NEXT_PUBLIC_WP_GRAPHQL_URL=https://shop.example.com/graphql
+WP_GRAPHQL_JWT_USER=admin
+WP_GRAPHQL_JWT_PASS=<app-password>
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm install
+pnpm dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Script | Command | Description |
+| --- | --- | --- |
+| `dev` | `next dev` | Start the dev server (Turbopack). |
+| `build` | `next build` | Production build. |
+| `start` | `next start` | Serve the production build. |
+| `lint` | `eslint` | Lint the project (flat config). |
+| `typecheck` | `tsc --noEmit` | Type-check without emitting. |
+| `test` | `vitest run` | Run the unit/component test suite once. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Run the full quality gate:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm typecheck && pnpm test && pnpm lint && pnpm build
+```
 
-## Deploy on Vercel
+## Known next steps
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Cart proxy route:** Cart mutations currently call WordPress directly from the browser (`wpGraphQLMutate`). Because WooGraphQL `AddToCart` / `checkout` require a valid WooCommerce `wc-cart` session cookie, these should later be proxied through a Next.js `/api/cart` route handler that forwards the `wc-cart` cookie server-side, rather than issuing browser requests directly to WP.
+- **Real GraphQL schema:** `schema.json` is a local mock used for codegen. It should be replaced with real introspection output from a live WordPress/WPGraphQL instance (`graphql-codegen` introspection) so generated types reflect the actual schema.

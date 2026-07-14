@@ -1,5 +1,5 @@
 import { getProducts } from "@/lib/products";
-import { ProductGrid, SiteHeader } from "@/components/organisms";
+import { SiteHeader } from "@/components/organisms";
 import { ProductListTemplate } from "@/components/templates";
 
 export const dynamic = "force-dynamic";
