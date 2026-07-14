@@ -10,6 +10,9 @@
 - Next.js 16+ (App Router, RSC)
 - React 19+ (latest)
 - TypeScript (strict)
+- **pnpm** (package manager — NOT npm)
+- **Tailwind CSS v4** (required by shadcn/ui)
+- **shadcn/ui** (component primitives — forms the atom layer)
 - Native `fetch` (server-only `wpGraphqlFetch` wrapper, mirrors trapigram) — no graphql-request
 - `@tanstack/react-query` (client cache, optimistic updates)
 - `zustand` (client cart store)
@@ -19,9 +22,11 @@
 
 ## Global Constraints
 
+- **Package manager: pnpm.** All install/add/run commands use `pnpm` (never `npm`). Lockfile is `pnpm-lock.yaml`.
 - Target **Next.js 16+** and **React 19+** (latest stable). Do not use Pages Router.
 - Use **App Router** with React Server Components by default; only opt into client components (`"use client"`) when interactivity/state is required.
-- Follow **Atomic Design**: `atoms` → `molecules` → `organisms` → `templates` → `pages`. A component may only import from its own level or lower.
+- **shadcn/ui installed** (`pnpm dlx shadcn@latest init`). Its primitives live in `src/components/ui` and serve as the **atom layer**. Molecules/organisms compose them; do not re-implement primitives shadcn already provides (button, badge, input, sheet, etc.).
+- Follow **Atomic Design**: `atoms` (`src/components/ui` from shadcn + custom atoms) → `molecules` → `organisms` → `templates` → `pages`. A component may only import from its own level or lower.
 - All cart mutations must use **optimistic UI** (TanStack Query `onMutate` + rollback on error).
 - TypeScript **strict mode** on. No `any` in committed code (use generated types).
 - GraphQL connection **mirrors trapigram**: a server-only `wpGraphqlFetch()` native `fetch` wrapper with `next: { revalidate }` (ISR) and `AbortSignal.timeout`; env vars `WP_GRAPHQL_ENDPOINT`, `WP_GRAPHQL_REVALIDATE` (default 60), `WP_GRAPHQL_TIMEOUT_MS` (default 8000).
@@ -57,28 +62,39 @@ Expected: JSON with one product node.
 
 ## Project Scaffold
 
-### Task 1: Initialize Next.js 16 + TypeScript project
+### Task 1: Initialize Next.js 16 + TypeScript project (pnpm + Tailwind + shadcn)
 
 **Files:**
 - Create: `next-wp/package.json`
+- Create: `next-wp/pnpm-lock.yaml`
 - Create: `next-wp/tsconfig.json`
 - Create: `next-wp/next.config.ts`
+- Create: `next-wp/components.json` (shadcn config)
+- Create: `next-wp/src/lib/utils.ts` (shadcn `cn` helper)
 - Create: `next-wp/.env.local` (gitignored)
 - Create: `next-wp/.gitignore`
 
 **Interfaces:** (none — foundational)
 
-- [ ] **Step 1: Scaffold with create-next-app (App Router, TS, src dir, no Tailwind default yet)**
+- [ ] **Step 1: Scaffold with create-next-app (pnpm, App Router, TS, src dir, Tailwind — required by shadcn)**
 ```bash
 cd next-wp
-npx create-next-app@latest . --ts --app --src-dir --eslint --import-alias "@/*" --use-npm
+pnpm create next-app@latest . --ts --app --src-dir --tailwind --eslint --import-alias "@/*" --use-pnpm
 ```
-- [ ] **Step 2: Install runtime deps**
+(If create-next-app refuses due to an existing `docs/`/`.superpowers/` dir, scaffold into a temp dir and merge, preserving both.)
+- [ ] **Step 2: Initialize shadcn/ui**
 ```bash
-npm i graphql @tanstack/react-query zustand
-npm i -D @types/react @types/node @graphql-codegen/cli @graphql-codegen/typescript @graphql-codegen/typescript-operations vitest @testing-library/react @testing-library/jest-dom jsdom
+pnpm dlx shadcn@latest init -d
 ```
-- [ ] **Step 3: Write `.env.local`** (do NOT commit; add to `.gitignore`)
+- [ ] **Step 3: Install runtime deps**
+```bash
+pnpm add graphql @tanstack/react-query zustand
+```
+- [ ] **Step 4: Install dev deps**
+```bash
+pnpm add -D @graphql-codegen/cli @graphql-codegen/typescript @graphql-codegen/typescript-operations vitest @testing-library/react @testing-library/jest-dom jsdom
+```
+- [ ] **Step 5: Write `.env.local`** (do NOT commit; add to `.gitignore`)
 ```
 # server-only catalog fetches (Task 2 wpGraphqlFetch)
 WP_GRAPHQL_ENDPOINT=https://<your-wp-site>/graphql
@@ -90,14 +106,14 @@ NEXT_PUBLIC_WP_GRAPHQL_URL=https://<your-wp-site>/graphql
 WP_GRAPHQL_JWT_USER=admin
 WP_GRAPHQL_JWT_PASS=<app-password>
 ```
-- [ ] **Step 4: Verify dev server boots**
+- [ ] **Step 6: Verify dev server boots**
 ```bash
-npm run dev
+pnpm dev
 ```
 Expected: Next.js starts on :3000 without errors.
-- [ ] **Step 5: Commit**
+- [ ] **Step 7: Commit**
 ```bash
-git init && git add -A && git commit -m "chore: scaffold Next.js 16 + TS project"
+git add -A && git commit -m "chore: scaffold Next.js 16 + TS (pnpm, tailwind, shadcn)"
 ```
 
 ### Task 2: GraphQL connection (server-only fetch wrapper) + codegen
@@ -125,10 +141,57 @@ generates:
       - typescript
       - typescript-operations
 ```
-- [ ] **Step 2: Fetch WP GraphQL introspection once into `schema.json`**
-```bash
-npx --yes graphql-codegen introspection schema.json https://<your-wp-site>/graphql
+- [ ] **Step 2: Create a local mock `schema.json`** (no live WooCommerce backend yet — user will swap in real introspection later). Write a minimal WPGraphQL schema containing the `products` query, `Product` type, and `cart`/`addToCart` mutation used by this project, e.g.:
+```json
+{
+  "__schema": {
+    "queryType": { "name": "RootQuery" },
+    "mutationType": { "name": "RootMutation" },
+    "types": [
+      { "kind": "OBJECT", "name": "RootQuery", "fields": [
+        { "name": "products", "type": { "kind": "OBJECT", "name": "ProductConnection", "ofType": null }, "args": [
+          { "name": "first", "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "Int" } } },
+          { "name": "after", "type": { "kind": "SCALAR", "name": "String" } }
+        ] }
+      ] },
+      { "kind": "OBJECT", "name": "ProductConnection", "fields": [
+        { "name": "nodes", "type": { "kind": "LIST", "ofType": { "kind": "OBJECT", "name": "Product" } } },
+        { "name": "pageInfo", "type": { "kind": "OBJECT", "name": "WPPageInfo" } }
+      ] },
+      { "kind": "OBJECT", "name": "Product", "fields": [
+        { "name": "id", "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "ID" } } },
+        { "name": "name", "type": { "kind": "SCALAR", "name": "String" } },
+        { "name": "slug", "type": { "kind": "SCALAR", "name": "String" } },
+        { "name": "price", "type": { "kind": "SCALAR", "name": "String" } },
+        { "name": "image", "type": { "kind": "OBJECT", "name": "MediaItem", "ofType": null } }
+      ] },
+      { "kind": "OBJECT", "name": "MediaItem", "fields": [
+        { "name": "sourceUrl", "type": { "kind": "SCALAR", "name": "String" } }
+      ] },
+      { "kind": "OBJECT", "name": "WPPageInfo", "fields": [
+        { "name": "hasNextPage", "type": { "kind": "SCALAR", "name": "Boolean" } },
+        { "name": "endCursor", "type": { "kind": "SCALAR", "name": "String" } }
+      ] },
+      { "kind": "OBJECT", "name": "RootMutation", "fields": [
+        { "name": "addToCart", "type": { "kind": "OBJECT", "name": "AddToCartPayload", "ofType": null }, "args": [
+          { "name": "input", "type": { "kind": "NON_NULL", "ofType": { "kind": "INPUT_OBJECT", "name": "AddToCartInput" } } }
+        ] }
+      ] },
+      { "kind": "INPUT_OBJECT", "name": "AddToCartInput", "inputFields": [
+        { "name": "productId", "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "ID" } } },
+        { "name": "quantity", "type": { "kind": "SCALAR", "name": "Int" } }
+      ] },
+      { "kind": "OBJECT", "name": "AddToCartPayload", "fields": [
+        { "name": "cart", "type": { "kind": "OBJECT", "name": "Cart", "ofType": null } }
+      ] },
+      { "kind": "OBJECT", "name": "Cart", "fields": [
+        { "name": "total", "type": { "kind": "SCALAR", "name": "String" } }
+      ] }
+    ]
+  }
+}
 ```
+This lets `graphql-codegen` validate `.graphql` documents and emit operation types offline.
 - [ ] **Step 3: Write server-only wrapper `src/lib/wp-graphql.ts`** (port of `trapigram/src/lib/wp-graphql.ts`)
 ```ts
 import "server-only";
@@ -213,15 +276,15 @@ describe("wpGraphqlFetch", () => {
 ```
 - [ ] **Step 6: Run test, expect FAIL** (`server-only` import / env not set)
 ```bash
-npx vitest run src/lib/wp-graphql.test.ts
+pnpm vitest run src/lib/wp-graphql.test.ts
 ```
 - [ ] **Step 7: Generate typed operations**
 ```bash
-npx graphql-codegen --config codegen.yml
+pnpm exec graphql-codegen --config codegen.yml
 ```
 - [ ] **Step 8: Re-run test, expect PASS**
 ```bash
-npx vitest run src/lib/wp-graphql.test.ts
+pnpm vitest run src/lib/wp-graphql.test.ts
 ```
 - [ ] **Step 9: Commit**
 ```bash
@@ -277,7 +340,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ```
 - [ ] **Step 3: Verify build**
 ```bash
-npm run build
+pnpm build
 ```
 Expected: build succeeds.
 - [ ] **Step 4: Commit**
@@ -289,50 +352,40 @@ git add -A && git commit -m "feat: add React Query provider + root layout"
 
 ## Atomic Design Foundation
 
-### Task 4: Atoms — Button, Price, Image, Spinner, Badge
+### Task 4: Atoms — Button, Price, Spinner, Badge
 
 **Files:**
-- Create: `next-wp/src/components/atoms/Button/Button.tsx`
-- Create: `next-wp/src/components/atoms/Button/Button.test.tsx`
+- Create: `next-wp/src/components/ui/button.tsx` (via shadcn: `pnpm dlx shadcn@latest add button badge sheet input`)
 - Create: `next-wp/src/components/atoms/Price/Price.tsx`
+- Create: `next-wp/src/components/atoms/Price/Price.test.tsx`
 - Create: `next-wp/src/components/atoms/Spinner/Spinner.tsx`
-- Create: `next-wp/src/components/atoms/Badge/Badge.tsx`
-- Create: `next-wp/src/components/atoms/index.ts`
+- Create: `next-wp/src/components/atoms/index.ts` (re-exports shadcn `Button`/`Badge` + custom `Price`/`Spinner`)
 
 **Interfaces:**
-- Produces: `Button`, `Price`, `Spinner`, `Badge` exports
+- Produces: `Button`, `Price`, `Spinner`, `Badge` exports (Button/Badge sourced from shadcn `components/ui`; Price/Spinner custom)
 
-- [ ] **Step 1: Write failing test for Button**
+- [ ] **Step 1: Add shadcn primitives** (Button + Badge form the atom layer; do NOT hand-write them)
+```bash
+pnpm dlx shadcn@latest add button badge sheet input
+```
+- [ ] **Step 2: Write failing test for `Price`**
 ```tsx
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { Button } from "./Button";
+import { describe, it, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { Price } from "./Price";
 
-describe("Button", () => {
-  it("calls onClick when pressed", () => {
-    const onClick = vi.fn();
-    render(<Button onClick={onClick}>Add</Button>);
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-    expect(onClick).toHaveBeenCalledOnce();
+describe("Price", () => {
+  it("formats USD by default", () => {
+    render(<Price amount={49.99} />);
+    expect(screen.getByText("$49.99")).toBeDefined();
+  });
+  it("formats other currencies", () => {
+    render(<Price amount={10} currency="EUR" />);
+    expect(screen.getByText(/€10/)).toBeDefined();
   });
 });
 ```
-- [ ] **Step 2: Implement `Button.tsx`**
-```tsx
-import { type ButtonHTMLAttributes } from "react";
-
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" };
-
-export function Button({ variant = "primary", className = "", ...rest }: Props) {
-  return (
-    <button
-      className={`btn btn--${variant} ${className}`}
-      {...rest}
-    />
-  );
-}
-```
-- [ ] **Step 3: Implement `Price.tsx`**
+- [ ] **Step 3: Implement `Price.tsx`** (custom atom)
 ```tsx
 export function Price({ amount, currency = "USD" }: { amount: number; currency?: string }) {
   return (
@@ -342,27 +395,25 @@ export function Price({ amount, currency = "USD" }: { amount: number; currency?:
   );
 }
 ```
-- [ ] **Step 4: Implement `Spinner.tsx`, `Badge.tsx`, `index.ts`**
+- [ ] **Step 4: Implement `Spinner.tsx`** (custom atom) + `index.ts` re-export
 ```tsx
 export function Spinner() {
   return <span className="spinner" aria-label="Loading" role="status" />;
 }
 ```
-```tsx
-export function Badge({ children }: { children: React.ReactNode }) {
-  return <span className="badge">{children}</span>;
-}
-```
 ```ts
-export { Button } from "./Button";
+export { Button } from "@/components/ui/button";
+export { Badge } from "@/components/ui/badge";
 export { Price } from "./Price";
 export { Spinner } from "./Spinner";
-export { Badge } from "./Badge";
 ```
 - [ ] **Step 5: Run tests + build, expect PASS**
+```bash
+pnpm vitest run src/components/atoms && pnpm build
+```
 - [ ] **Step 6: Commit**
 ```bash
-git add -A && git commit -m "feat: add atomic atoms (Button, Price, Spinner, Badge)"
+git add -A && git commit -m "feat: add atoms (shadcn Button/Badge + Price/Spinner)"
 ```
 
 ### Task 5: Molecules — ProductCard, QuantityStepper, CartLineItem
@@ -496,7 +547,7 @@ export function ProductGrid({ products }: { products: ProductSummary[] }) {
 - [ ] **Step 3: Implement `CartDrawer.tsx` (client) rendering `CartLineItem`s + totals**
 - [ ] **Step 4: Build + typecheck, expect PASS**
 ```bash
-npm run build
+pnpm build
 ```
 - [ ] **Step 5: Commit**
 ```bash
@@ -714,7 +765,7 @@ export default async function HomePage() {
 - [ ] **Step 2: Extract `ProductListTemplate.tsx` for reuse**
 - [ ] **Step 3: Build, expect PASS**
 ```bash
-npm run build
+pnpm build
 ```
 - [ ] **Step 4: Commit**
 ```bash
@@ -790,7 +841,7 @@ git add -A && git commit -m "feat: home + product listing page (RSC)"
 ```
 - [ ] **Step 2: Run all**
 ```bash
-npm run typecheck && npm run test && npm run lint && npm run build
+pnpm typecheck && pnpm test && pnpm lint && pnpm build
 ```
 Expected: all green.
 - [ ] **Step 3: Write README with setup + env + run instructions**
