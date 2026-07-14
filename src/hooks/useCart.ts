@@ -1,10 +1,47 @@
 "use client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { wpGraphqlMutate } from "@/lib/wp-graphql-client";
 import { addLine, removeLine, updateLine, type CartLine } from "@/store/cart";
 
 interface CartState {
   lines: CartLine[];
+}
+
+const EMPTY_CART: CartState = { lines: [] };
+
+const GET_CART = /* GraphQL */ `
+  query GetCart {
+    cart {
+      contents {
+        nodes {
+          key
+          quantity
+          product {
+            node {
+              id
+              name
+            }
+          }
+          total
+        }
+      }
+    }
+  }
+`;
+
+interface GetCartProduct {
+  node: { id: string; name?: string };
+}
+
+interface GetCartNode {
+  key: string;
+  quantity: number;
+  product: GetCartProduct;
+  total: string;
+}
+
+interface GetCartResponse {
+  cart: { contents: { nodes: GetCartNode[] } } | null;
 }
 
 const ADD_TO_CART = /* GraphQL */ `
@@ -104,5 +141,30 @@ export function useUpdateCartQty() {
       if (ctx?.prev) qc.setQueryData(["cart"], ctx.prev);
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["cart"] }),
+  });
+}
+
+export function useCart() {
+  return useQuery<CartState>({
+    queryKey: ["cart"],
+    placeholderData: EMPTY_CART,
+    queryFn: async (): Promise<CartState> => {
+      try {
+        const data = await wpGraphqlMutate<GetCartResponse, Record<string, never>>(
+          GET_CART,
+        );
+        const nodes = data.cart?.contents.nodes ?? [];
+        const lines: CartLine[] = nodes.map((node) => ({
+          key: node.key,
+          productId: node.product.node.id,
+          qty: node.quantity,
+          name: node.product.node.name ?? node.product.node.id,
+          unitPrice: Number.parseFloat(node.total) / node.quantity || 0,
+        }));
+        return { lines };
+      } catch {
+        return EMPTY_CART;
+      }
+    },
   });
 }

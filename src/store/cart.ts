@@ -4,6 +4,8 @@ export interface CartLine {
   key: string;
   productId: string;
   qty: number;
+  name?: string;
+  unitPrice?: number;
 }
 
 export function addLine(lines: CartLine[], line: CartLine): CartLine[] {
