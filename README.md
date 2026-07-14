@@ -38,8 +38,6 @@ Copy the values into a `.env.local` file at the project root:
 | `WP_GRAPHQL_REVALIDATE` | server | Revalidation window (seconds) for cached fetches / ISR. |
 | `WP_GRAPHQL_TIMEOUT_MS` | server | Request timeout for server-side GraphQL calls. |
 | `NEXT_PUBLIC_WP_GRAPHQL_URL` | client | Public WPGraphQL URL used by browser-side cart/auth mutations (`wpGraphQLMutate`). |
-| `WP_GRAPHQL_JWT_USER` | server | WordPress username / app-user used to obtain a JWT for mutations. |
-| `WP_GRAPHQL_JWT_PASS` | server | Application password (NOT the account login password) for JWT auth. |
 
 Example:
 
@@ -48,9 +46,9 @@ WP_GRAPHQL_ENDPOINT=https://shop.example.com/graphql
 WP_GRAPHQL_REVALIDATE=60
 WP_GRAPHQL_TIMEOUT_MS=8000
 NEXT_PUBLIC_WP_GRAPHQL_URL=https://shop.example.com/graphql
-WP_GRAPHQL_JWT_USER=admin
-WP_GRAPHQL_JWT_PASS=<app-password>
 ```
+
+> **Auth note:** Login/registration use credentials entered by the user at runtime (the `login` mutation sends the user-supplied username/password). No server-side JWT env vars are required.
 
 ## Setup
 
@@ -82,3 +80,4 @@ pnpm typecheck && pnpm test && pnpm lint && pnpm build
 
 - **Cart proxy route:** Cart mutations currently call WordPress directly from the browser (`wpGraphQLMutate`). Because WooGraphQL `AddToCart` / `checkout` require a valid WooCommerce `wc-cart` session cookie, these should later be proxied through a Next.js `/api/cart` route handler that forwards the `wc-cart` cookie server-side, rather than issuing browser requests directly to WP.
 - **Real GraphQL schema:** `schema.json` is a local mock used for codegen. It should be replaced with real introspection output from a live WordPress/WPGraphQL instance (`graphql-codegen` introspection) so generated types reflect the actual schema.
+- **Page rendering mode:** Pages are `force-dynamic` today so the build runs without a live backend; remove it (or set a `next:{revalidate}`) once WPGraphQL is reachable to enable ISR caching.
