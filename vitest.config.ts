@@ -14,6 +14,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "server-only": serverOnlyEmpty,
+      "@": path.resolve(__dirname, "src"),
     },
   },
   test: {
