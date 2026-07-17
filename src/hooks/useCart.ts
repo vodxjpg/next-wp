@@ -45,8 +45,8 @@ interface GetCartResponse {
 }
 
 const ADD_TO_CART = /* GraphQL */ `
-  mutation AddToCart($productId: ID!, $quantity: Int!) {
-    addToCart(input: { productId: $productId, quantity: $quantity }) {
+  mutation AddToCart($productId: ID!, $quantity: Int!, $variationId: ID) {
+    addToCart(input: { productId: $productId, quantity: $quantity, variationId: $variationId }) {
       cart { total }
     }
   }
@@ -71,18 +71,22 @@ const UPDATE_CART = /* GraphQL */ `
 export function useAddToCart() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (vars: { productId: string; qty: number }) =>
+    mutationFn: (vars: { productId: string; qty: number; variationId?: string }) =>
       wpGraphqlMutate<
         { addToCart: { cart: { total: string } } },
-        { productId: string; quantity: number }
-      >(ADD_TO_CART, { productId: vars.productId, quantity: vars.qty }),
+        { productId: string; quantity: number; variationId?: string }
+      >(ADD_TO_CART, {
+        productId: vars.productId,
+        quantity: vars.qty,
+        variationId: vars.variationId,
+      }),
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: ["cart"] });
       const prev = qc.getQueryData<CartState>(["cart"]);
       qc.setQueryData<CartState>(["cart"], (old) => ({
         ...old,
         lines: addLine(old?.lines ?? [], {
-          key: vars.productId,
+          key: vars.variationId ?? vars.productId,
           productId: vars.productId,
           qty: vars.qty,
         }),

@@ -8,7 +8,11 @@ const product: ProductSummary = {
   name: "Test Shoe",
   slug: "test-shoe",
   price: "49.99",
+  regularPrice: null,
+  salePrice: null,
+  onSale: false,
   image: null,
+  categories: [],
 };
 
 describe("ProductCard", () => {

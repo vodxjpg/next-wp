@@ -13,20 +13,22 @@
             "name": "products",
             "description": null,
             "args": [
-              {
-                "name": "first",
-                "description": null,
-                "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "Int", "ofType": null } },
-                "defaultValue": null
-              },
-              {
-                "name": "after",
-                "description": null,
-                "type": { "kind": "SCALAR", "name": "String", "ofType": null },
-                "defaultValue": null
-              }
+              { "name": "first", "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "Int" } }, "defaultValue": null },
+              { "name": "after", "type": { "kind": "SCALAR", "name": "String" }, "defaultValue": null },
+              { "name": "where", "type": { "kind": "INPUT_OBJECT", "name": "RootQueryToProductConnectionWhereArgs" }, "defaultValue": null }
             ],
-            "type": { "kind": "OBJECT", "name": "ProductConnection", "ofType": null },
+            "type": { "kind": "OBJECT", "name": "ProductConnection" },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "productCategories",
+            "description": null,
+            "args": [
+              { "name": "first", "type": { "kind": "SCALAR", "name": "Int" }, "defaultValue": null },
+              { "name": "after", "type": { "kind": "SCALAR", "name": "String" }, "defaultValue": null }
+            ],
+            "type": { "kind": "OBJECT", "name": "ProductCategoryConnection" },
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -38,26 +40,79 @@
         "ofType": null
       },
       {
+        "kind": "INPUT_OBJECT",
+        "name": "RootQueryToProductConnectionWhereArgs",
+        "description": null,
+        "fields": null,
+        "interfaces": [],
+        "possibleTypes": null,
+        "enumValues": null,
+        "inputFields": [
+          { "name": "category", "type": { "kind": "SCALAR", "name": "String" }, "defaultValue": null },
+          { "name": "categoryId", "type": { "kind": "SCALAR", "name": "Int" }, "defaultValue": null },
+          { "name": "search", "type": { "kind": "SCALAR", "name": "String" }, "defaultValue": null },
+          { "name": "slug", "type": { "kind": "SCALAR", "name": "String" }, "defaultValue": null },
+          { "name": "orderby", "type": { "kind": "ENUM", "name": "OrderbyEnum" }, "defaultValue": null },
+          { "name": "onSale", "type": { "kind": "SCALAR", "name": "Boolean" }, "defaultValue": null }
+        ],
+        "ofType": null
+      },
+      {
+        "kind": "ENUM",
+        "name": "OrderbyEnum",
+        "description": null,
+        "fields": null,
+        "interfaces": null,
+        "possibleTypes": null,
+        "enumValues": [
+          { "name": "DATE", "description": null },
+          { "name": "PRICE", "description": null },
+          { "name": "POPULARITY", "description": null },
+          { "name": "RATING", "description": null },
+          { "name": "TITLE", "description": null }
+        ],
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "ENUM",
+        "name": "ProductTypesEnum",
+        "description": null,
+        "fields": null,
+        "interfaces": null,
+        "possibleTypes": null,
+        "enumValues": [
+          { "name": "SIMPLE", "description": null },
+          { "name": "VARIABLE", "description": null },
+          { "name": "GROUPED", "description": null },
+          { "name": "EXTERNAL", "description": null },
+          { "name": "VARIATION", "description": null }
+        ],
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "ENUM",
+        "name": "StockStatusEnum",
+        "description": null,
+        "fields": null,
+        "interfaces": null,
+        "possibleTypes": null,
+        "enumValues": [
+          { "name": "IN_STOCK", "description": null },
+          { "name": "OUT_OF_STOCK", "description": null },
+          { "name": "ON_BACKORDER", "description": null }
+        ],
+        "inputFields": null,
+        "ofType": null
+      },
+      {
         "kind": "OBJECT",
         "name": "ProductConnection",
         "description": null,
         "fields": [
-          {
-            "name": "nodes",
-            "description": null,
-            "args": [],
-            "type": { "kind": "LIST", "ofType": { "kind": "OBJECT", "name": "Product", "ofType": null } },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "pageInfo",
-            "description": null,
-            "args": [],
-            "type": { "kind": "OBJECT", "name": "WPPageInfo", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          }
+          { "name": "nodes", "type": { "kind": "LIST", "ofType": { "kind": "OBJECT", "name": "Product" } }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "pageInfo", "type": { "kind": "OBJECT", "name": "WPPageInfo" }, "args": [], "isDeprecated": false, "deprecationReason": null }
         ],
         "interfaces": [],
         "possibleTypes": null,
@@ -70,46 +125,23 @@
         "name": "Product",
         "description": null,
         "fields": [
-          {
-            "name": "id",
-            "description": null,
-            "args": [],
-            "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "ID", "ofType": null } },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "name",
-            "description": null,
-            "args": [],
-            "type": { "kind": "SCALAR", "name": "String", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "slug",
-            "description": null,
-            "args": [],
-            "type": { "kind": "SCALAR", "name": "String", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "price",
-            "description": null,
-            "args": [],
-            "type": { "kind": "SCALAR", "name": "String", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "image",
-            "description": null,
-            "args": [],
-            "type": { "kind": "OBJECT", "name": "MediaItem", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          }
+          { "name": "id", "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "ID" } }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "databaseId", "type": { "kind": "SCALAR", "name": "Int" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "name", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "slug", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "description", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "shortDescription", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "price", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "regularPrice", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "salePrice", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "onSale", "type": { "kind": "SCALAR", "name": "Boolean" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "type", "type": { "kind": "ENUM", "name": "ProductTypesEnum" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "stockStatus", "type": { "kind": "ENUM", "name": "StockStatusEnum" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "stockQuantity", "type": { "kind": "SCALAR", "name": "Int" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "image", "type": { "kind": "OBJECT", "name": "MediaItem" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "galleryImages", "type": { "kind": "OBJECT", "name": "MediaItemConnection" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "productCategories", "type": { "kind": "OBJECT", "name": "ProductCategoryConnection" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "variations", "type": { "kind": "OBJECT", "name": "ProductVariationConnection" }, "args": [], "isDeprecated": false, "deprecationReason": null }
         ],
         "interfaces": [],
         "possibleTypes": null,
@@ -122,14 +154,106 @@
         "name": "MediaItem",
         "description": null,
         "fields": [
-          {
-            "name": "sourceUrl",
-            "description": null,
-            "args": [],
-            "type": { "kind": "SCALAR", "name": "String", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          }
+          { "name": "sourceUrl", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "altText", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null }
+        ],
+        "interfaces": [],
+        "possibleTypes": null,
+        "enumValues": null,
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "MediaItemConnection",
+        "description": null,
+        "fields": [
+          { "name": "nodes", "type": { "kind": "LIST", "ofType": { "kind": "OBJECT", "name": "MediaItem" } }, "args": [], "isDeprecated": false, "deprecationReason": null }
+        ],
+        "interfaces": [],
+        "possibleTypes": null,
+        "enumValues": null,
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "ProductCategoryConnection",
+        "description": null,
+        "fields": [
+          { "name": "nodes", "type": { "kind": "LIST", "ofType": { "kind": "OBJECT", "name": "ProductCategory" } }, "args": [], "isDeprecated": false, "deprecationReason": null }
+        ],
+        "interfaces": [],
+        "possibleTypes": null,
+        "enumValues": null,
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "ProductCategory",
+        "description": null,
+        "fields": [
+          { "name": "id", "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "ID" } }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "databaseId", "type": { "kind": "SCALAR", "name": "Int" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "name", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "slug", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null }
+        ],
+        "interfaces": [],
+        "possibleTypes": null,
+        "enumValues": null,
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "ProductVariationConnection",
+        "description": null,
+        "fields": [
+          { "name": "nodes", "type": { "kind": "LIST", "ofType": { "kind": "OBJECT", "name": "ProductVariation" } }, "args": [], "isDeprecated": false, "deprecationReason": null }
+        ],
+        "interfaces": [],
+        "possibleTypes": null,
+        "enumValues": null,
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "ProductVariation",
+        "description": null,
+        "fields": [
+          { "name": "id", "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "ID" } }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "name", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "price", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "attributes", "type": { "kind": "OBJECT", "name": "ProductAttributeConnection" }, "args": [], "isDeprecated": false, "deprecationReason": null }
+        ],
+        "interfaces": [],
+        "possibleTypes": null,
+        "enumValues": null,
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "ProductAttributeConnection",
+        "description": null,
+        "fields": [
+          { "name": "nodes", "type": { "kind": "LIST", "ofType": { "kind": "OBJECT", "name": "ProductAttribute" } }, "args": [], "isDeprecated": false, "deprecationReason": null }
+        ],
+        "interfaces": [],
+        "possibleTypes": null,
+        "enumValues": null,
+        "inputFields": null,
+        "ofType": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "ProductAttribute",
+        "description": null,
+        "fields": [
+          { "name": "name", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "value", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null }
         ],
         "interfaces": [],
         "possibleTypes": null,
@@ -142,22 +266,8 @@
         "name": "WPPageInfo",
         "description": null,
         "fields": [
-          {
-            "name": "hasNextPage",
-            "description": null,
-            "args": [],
-            "type": { "kind": "SCALAR", "name": "Boolean", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "endCursor",
-            "description": null,
-            "args": [],
-            "type": { "kind": "SCALAR", "name": "String", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          }
+          { "name": "hasNextPage", "type": { "kind": "SCALAR", "name": "Boolean" }, "args": [], "isDeprecated": false, "deprecationReason": null },
+          { "name": "endCursor", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null }
         ],
         "interfaces": [],
         "possibleTypes": null,
@@ -174,14 +284,9 @@
             "name": "addToCart",
             "description": null,
             "args": [
-              {
-                "name": "input",
-                "description": null,
-                "type": { "kind": "NON_NULL", "ofType": { "kind": "INPUT_OBJECT", "name": "AddToCartInput", "ofType": null } },
-                "defaultValue": null
-              }
+              { "name": "input", "type": { "kind": "NON_NULL", "ofType": { "kind": "INPUT_OBJECT", "name": "AddToCartInput" } }, "defaultValue": null }
             ],
-            "type": { "kind": "OBJECT", "name": "AddToCartPayload", "ofType": null },
+            "type": { "kind": "OBJECT", "name": "AddToCartPayload" },
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -197,22 +302,13 @@
         "name": "AddToCartInput",
         "description": null,
         "fields": null,
-        "interfaces": null,
+        "interfaces": [],
         "possibleTypes": null,
         "enumValues": null,
         "inputFields": [
-          {
-            "name": "productId",
-            "description": null,
-            "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "ID", "ofType": null } },
-            "defaultValue": null
-          },
-          {
-            "name": "quantity",
-            "description": null,
-            "type": { "kind": "SCALAR", "name": "Int", "ofType": null },
-            "defaultValue": null
-          }
+          { "name": "productId", "type": { "kind": "NON_NULL", "ofType": { "kind": "SCALAR", "name": "ID" } }, "defaultValue": null },
+          { "name": "quantity", "type": { "kind": "SCALAR", "name": "Int" }, "defaultValue": null },
+          { "name": "variationId", "type": { "kind": "SCALAR", "name": "ID" }, "defaultValue": null }
         ],
         "ofType": null
       },
@@ -221,14 +317,7 @@
         "name": "AddToCartPayload",
         "description": null,
         "fields": [
-          {
-            "name": "cart",
-            "description": null,
-            "args": [],
-            "type": { "kind": "OBJECT", "name": "Cart", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          }
+          { "name": "cart", "type": { "kind": "OBJECT", "name": "Cart" }, "args": [], "isDeprecated": false, "deprecationReason": null }
         ],
         "interfaces": [],
         "possibleTypes": null,
@@ -241,14 +330,7 @@
         "name": "Cart",
         "description": null,
         "fields": [
-          {
-            "name": "total",
-            "description": null,
-            "args": [],
-            "type": { "kind": "SCALAR", "name": "String", "ofType": null },
-            "isDeprecated": false,
-            "deprecationReason": null
-          }
+          { "name": "total", "type": { "kind": "SCALAR", "name": "String" }, "args": [], "isDeprecated": false, "deprecationReason": null }
         ],
         "interfaces": [],
         "possibleTypes": null,

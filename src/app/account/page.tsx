@@ -1,7 +1,8 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Button } from "@/components/atoms";
+import Link from "next/link";
+import { Button, Price } from "@/components/atoms";
 import { Input } from "@/components/ui/input";
 import { wpGraphqlMutate } from "@/lib/wp-graphql-client";
 import { useAuth } from "@/hooks/useAuth";
@@ -39,9 +40,11 @@ const CUSTOMER_ORDERS = /* GraphQL */ `
 `;
 
 export default function AccountPage() {
-  const { user, token, isAuthenticated, isPending, error, login, logout } =
+  const { user, token, isAuthenticated, isPending, error, login, register, logout } =
     useAuth();
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const ordersQuery = useQuery({
@@ -65,12 +68,18 @@ export default function AccountPage() {
   if (!isAuthenticated) {
     return (
       <main className="mx-auto max-w-sm px-4 py-8">
-        <h1 className="mb-6 text-2xl font-semibold">Sign in</h1>
+        <h1 className="mb-6 text-2xl font-semibold">
+          {mode === "login" ? "Sign in" : "Create account"}
+        </h1>
         <form
           className="flex flex-col gap-3"
           onSubmit={async (e) => {
             e.preventDefault();
-            await login(username, password);
+            if (mode === "login") {
+              await login(username, password);
+            } else {
+              await register(username, email, password);
+            }
           }}
         >
           <label className="flex flex-col gap-1 text-sm">
@@ -82,13 +91,25 @@ export default function AccountPage() {
               required
             />
           </label>
+          {mode === "register" && (
+            <label className="flex flex-col gap-1 text-sm">
+              Email
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
+            </label>
+          )}
           <label className="flex flex-col gap-1 text-sm">
             Password
             <Input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
               required
             />
           </label>
@@ -98,9 +119,22 @@ export default function AccountPage() {
             </p>
           ) : null}
           <Button type="submit" disabled={isPending}>
-            {isPending ? "Signing in…" : "Sign in"}
+            {isPending
+              ? "Working…"
+              : mode === "login"
+                ? "Sign in"
+                : "Register"}
           </Button>
         </form>
+        <button
+          type="button"
+          className="mt-4 text-sm text-primary hover:underline"
+          onClick={() => setMode(mode === "login" ? "register" : "login")}
+        >
+          {mode === "login"
+            ? "Need an account? Register"
+            : "Have an account? Sign in"}
+        </button>
       </main>
     );
   }
@@ -129,17 +163,19 @@ export default function AccountPage() {
       ) : (
         <ul className="flex flex-col gap-3">
           {orders.map((order) => (
-            <li
-              key={order.id}
-              className="flex items-center justify-between rounded-lg border border-border p-3"
-            >
-              <div>
-                <p className="font-medium">#{order.orderNumber}</p>
-                <p className="text-sm text-muted-foreground">
-                  {order.status} · {order.date}
-                </p>
-              </div>
-              <p className="font-medium">{order.total}</p>
+            <li key={order.id}>
+              <Link
+                href={`/account/orders/${order.id}`}
+                className="flex items-center justify-between rounded-lg border border-border p-3 hover:bg-accent"
+              >
+                <div>
+                  <p className="font-medium">#{order.orderNumber}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {order.status} · {order.date}
+                  </p>
+                </div>
+                <Price amount={parseFloat(order.total)} />
+              </Link>
             </li>
           ))}
         </ul>

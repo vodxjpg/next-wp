@@ -1,4 +1,4 @@
-const ENDPOINT = process.env.NEXT_PUBLIC_WP_GRAPHQL_URL!;
+const ENDPOINT = "/api/wp";
 
 export async function wpGraphqlMutate<
   TData,
@@ -15,7 +15,7 @@ export async function wpGraphqlMutate<
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify({ query, variables: variables ?? null }),
-    credentials: "include", // forward WooCommerce cart session cookie
+    credentials: "same-origin",
   });
   const json = await res.json();
   if (json.errors?.length) throw new Error(json.errors[0]?.message ?? "GraphQL error");

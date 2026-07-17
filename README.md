@@ -34,10 +34,11 @@ Copy the values into a `.env.local` file at the project root:
 
 | Variable | Scope | Purpose |
 | --- | --- | --- |
-| `WP_GRAPHQL_ENDPOINT` | server | Full WPGraphQL URL used by server-side catalog fetches (`wpGraphqlFetch`). |
+| `WP_GRAPHQL_ENDPOINT` | server | Full WPGraphQL URL. Used by server-side catalog fetches (`wpGraphqlFetch`) **and** by the `/api/wp` proxy that forwards all browser-side cart/auth/checkout requests. |
 | `WP_GRAPHQL_REVALIDATE` | server | Revalidation window (seconds) for cached fetches / ISR. |
 | `WP_GRAPHQL_TIMEOUT_MS` | server | Request timeout for server-side GraphQL calls. |
-| `NEXT_PUBLIC_WP_GRAPHQL_URL` | client | Public WPGraphQL URL used by browser-side cart/auth mutations (`wpGraphQLMutate`). |
+
+> **No public client URL needed.** All browser-side GraphQL (cart, auth, checkout) now goes through the same-origin Next.js route handler at `/api/wp`, which forwards requests to `WP_GRAPHQL_ENDPOINT` and relays the WooCommerce `wc-cart` session cookie and JWT `Authorization` header. This removes the previous cross-origin CORS/cookie problem.
 
 Example:
 
@@ -78,6 +79,6 @@ pnpm typecheck && pnpm test && pnpm lint && pnpm build
 
 ## Known next steps
 
-- **Cart proxy route:** Cart mutations currently call WordPress directly from the browser (`wpGraphQLMutate`). Because WooGraphQL `AddToCart` / `checkout` require a valid WooCommerce `wc-cart` session cookie, these should later be proxied through a Next.js `/api/cart` route handler that forwards the `wc-cart` cookie server-side, rather than issuing browser requests directly to WP.
-- **Real GraphQL schema:** `schema.json` is a local mock used for codegen. It should be replaced with real introspection output from a live WordPress/WPGraphQL instance (`graphql-codegen` introspection) so generated types reflect the actual schema.
+- **Real GraphQL schema:** `schema.json` is a local mock used for codegen. Once WordPress/WPGraphQL is reachable, run `pnpm introspect` (writes `schema.json` from `WP_GRAPHQL_ENDPOINT`) followed by `pnpm codegen` to regenerate typed operations against the actual WooGraphQL schema. Inline query strings in `src/hooks/*` are not yet covered by codegen — move them into `src/graphql/*.graphql` documents to fully type-check them.
 - **Page rendering mode:** Pages are `force-dynamic` today so the build runs without a live backend; remove it (or set a `next:{revalidate}`) once WPGraphQL is reachable to enable ISR caching.
+- **Expanded catalog data:** Product queries currently fetch only `id/name/slug/price/image`. Add description, gallery, variations, categories, and filtering/search when the real schema is in place.

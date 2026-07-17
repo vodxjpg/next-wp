@@ -1,6 +1,32 @@
-query Products($first: Int!, $after: String) {
-  products(first: $first, after: $after) {
-    nodes { id name slug price image { sourceUrl } }
-    pageInfo { hasNextPage endCursor }
+query Products(
+  $first: Int!
+  $after: String
+  $where: RootQueryToProductConnectionWhereArgs
+) {
+  products(first: $first, after: $after, where: $where) {
+    nodes {
+      id
+      name
+      slug
+      price
+      regularPrice
+      salePrice
+      onSale
+      image {
+        sourceUrl
+        altText
+      }
+      productCategories {
+        nodes {
+          id
+          name
+          slug
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
   }
 }

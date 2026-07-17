@@ -3,7 +3,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { AuthProvider } from "@/hooks/useAuth";
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({
+  children,
+  initialToken = null,
+}: {
+  children: ReactNode;
+  initialToken?: string | null;
+}) {
   const [client] = useState(
     () =>
       new QueryClient({
@@ -12,7 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <QueryClientProvider client={client}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider initialToken={initialToken}>{children}</AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -2,8 +2,25 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { wpGraphqlMutate } from "@/lib/wp-graphql-client";
 
-interface CheckoutCartSnapshot {
-  lines: { key: string; productId: string; qty: number }[];
+export interface CheckoutField {
+  key: string;
+  value: string;
+}
+
+export interface CheckoutInput {
+  billing?: CheckoutField[];
+  shipping?: CheckoutField[];
+  paymentMethod?: string;
+  customerNote?: string;
+}
+
+interface CheckoutResponse {
+  checkout: {
+    order: {
+      id: string;
+      status: string;
+    } | null;
+  };
 }
 
 const CHECKOUT = /* GraphQL */ `
@@ -17,21 +34,6 @@ const CHECKOUT = /* GraphQL */ `
   }
 `;
 
-export interface CheckoutInput {
-  billing?: Record<string, string>;
-  shipping?: Record<string, string>;
-  paymentMethod?: string;
-}
-
-interface CheckoutResponse {
-  checkout: {
-    order: {
-      id: string;
-      status: string;
-    };
-  };
-}
-
 export function useCheckout() {
   const qc = useQueryClient();
   const mutation = useMutation({
@@ -41,8 +43,8 @@ export function useCheckout() {
       }),
     onMutate: async () => {
       await qc.cancelQueries({ queryKey: ["cart"] });
-      const prev = qc.getQueryData<CheckoutCartSnapshot>(["cart"]);
-      qc.setQueryData<CheckoutCartSnapshot>(["cart"], (old) => ({
+      const prev = qc.getQueryData<{ lines: unknown[] }>(["cart"]);
+      qc.setQueryData<{ lines: unknown[] }>(["cart"], (old) => ({
         ...old,
         lines: [],
       }));
@@ -57,5 +59,7 @@ export function useCheckout() {
     mutate: mutation.mutate,
     isPending: mutation.isPending,
     isError: mutation.isError,
+    isSuccess: mutation.isSuccess,
+    order: mutation.data?.checkout.order ?? null,
   };
 }

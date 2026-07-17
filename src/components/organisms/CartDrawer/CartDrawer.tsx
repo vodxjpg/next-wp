@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {
   Sheet,
   SheetContent,
@@ -69,7 +70,9 @@ export function CartDrawer({
             <span>Total</span>
             <Price amount={total} />
           </div>
-          <Button disabled={lines.length === 0}>Checkout</Button>
+          <Button render={<Link href="/cart" onClick={() => onOpenChange(false)} />} disabled={lines.length === 0}>
+            Checkout
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

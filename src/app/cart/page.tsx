@@ -3,7 +3,7 @@ import { Button, Price } from "@/components/atoms";
 import { CartLineItem } from "@/components/molecules";
 import { useCart } from "@/hooks/useCart";
 import { useRemoveFromCart, useUpdateCartQty } from "@/hooks/useCart";
-import { useCheckout } from "@/hooks/useCheckout";
+import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,6 @@ export default function CartPage() {
   const lines = data?.lines ?? [];
   const updateQty = useUpdateCartQty();
   const remove = useRemoveFromCart();
-  const checkout = useCheckout();
 
   const total = lines.reduce(
     (sum, line) => sum + (line.unitPrice ?? 0) * line.qty,
@@ -57,17 +56,13 @@ export default function CartPage() {
         <Price amount={total} />
       </div>
 
-      <div className="mt-6 flex flex-col items-end gap-2">
-        <Button
-          onClick={() => checkout.mutate({})}
-          disabled={lines.length === 0 || checkout.isPending}
-        >
-          {checkout.isPending ? "Processing…" : "Checkout"}
-        </Button>
-        {checkout.isError && (
-          <p className="text-sm text-destructive">
-            Checkout failed. Please try again.
+      <div className="mt-6">
+        {lines.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Add items to your cart to check out.
           </p>
+        ) : (
+          <CheckoutForm />
         )}
       </div>
     </main>

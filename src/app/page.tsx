@@ -1,15 +1,5 @@
-import { getProducts } from "@/lib/products";
-import { SiteHeader } from "@/components/organisms";
-import { ProductListTemplate } from "@/components/templates";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage() {
-  const products = await getProducts();
-  return (
-    <>
-      <SiteHeader />
-      <ProductListTemplate products={products.nodes} />
-    </>
-  );
+export default function HomePage() {
+  redirect("/welcome");
 }

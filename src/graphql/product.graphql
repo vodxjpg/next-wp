@@ -1,0 +1,49 @@
+query ProductBySlug($slug: String!) {
+  products(first: 1, where: { slug: $slug }) {
+    nodes {
+      id
+      databaseId
+      name
+      slug
+      description
+      shortDescription
+      price
+      regularPrice
+      salePrice
+      onSale
+      type
+      stockStatus
+      stockQuantity
+      image {
+        sourceUrl
+        altText
+      }
+      galleryImages {
+        nodes {
+          sourceUrl
+          altText
+        }
+      }
+      productCategories {
+        nodes {
+          id
+          name
+          slug
+        }
+      }
+      variations {
+        nodes {
+          id
+          name
+          price
+          attributes {
+            nodes {
+              name
+              value
+            }
+          }
+        }
+      }
+    }
+  }
+}
