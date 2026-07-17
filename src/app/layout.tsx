@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Lemon Gorilla",
-  description: "Headless WooCommerce storefront",
+  description: "coming soon",
 };
 
 export default async function RootLayout({
