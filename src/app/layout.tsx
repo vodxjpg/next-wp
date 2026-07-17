@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "./providers";
 import { StoreHeader } from "@/components/store/StoreHeader";
-import { getProductCategories } from "@/lib/products";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next-WP Store",
+  title: "Lemon Gorilla",
   description: "Headless WooCommerce storefront",
 };
 
@@ -28,12 +27,6 @@ export default async function RootLayout({
 }>) {
   const store = await cookies();
   const initialToken = store.get("wp_jwt")?.value ?? null;
-  let categories: Awaited<ReturnType<typeof getProductCategories>> = [];
-  try {
-    categories = await getProductCategories();
-  } catch {
-    categories = [];
-  }
 
   return (
     <html
@@ -42,7 +35,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <Providers initialToken={initialToken}>
-          <StoreHeader categories={categories} />
+          <StoreHeader />
           {children}
         </Providers>
       </body>
